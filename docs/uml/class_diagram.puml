@@ -1,0 +1,263 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam monochrome false
+skinparam roundcorner 10
+skinparam linetype ortho
+
+title Class Diagram - Sistem Bank Sampah API (Tubes Praktikum PBO A)
+
+package "Domain Models (PBO Pillars)" {
+    abstract class Person {
+        # id : Integer
+        # name : String
+        # email : String
+        # phoneNumber : String
+        + getId() : Integer
+        + getName() : String
+        + getEmail() : String
+        + getPhoneNumber() : String
+        + getFormattedContact() : String
+        {abstract} + getRoleName() : String
+    }
+
+    class Member {
+        - memberNumber : String
+        - joinedDate : String
+        - status : String
+        - wallet : Wallet
+        - address : Address
+        + getRoleName() : String
+        + getMemberNumber() : String
+        + getWallet() : Wallet
+        + getAddress() : Address
+        + depositReward(amount: Float, ecoPoints: Integer) : Void
+        + withdrawFunds(amount: Float) : Void
+        + toArray() : Array
+    }
+
+    class Wallet {
+        - id : Integer
+        - memberId : Integer
+        - balance : Float
+        - ecoPoints : Integer
+        + getBalance() : Float
+        + getEcoPoints() : Integer
+        + credit(amount: Float, points: Integer) : Void
+        + debit(amount: Float) : Void
+        + toArray() : Array
+    }
+
+    class Address {
+        - street : String
+        - city : String
+        - province : String
+        - postalCode : String
+        + getFullAddress() : String
+        + toArray() : Array
+    }
+
+    abstract class BaseTransaction {
+        # id : Integer
+        # transactionCode : String
+        # memberId : Integer
+        # amount : Float
+        # status : TransactionStatus
+        # createdAt : String
+        + getTransactionCode() : String
+        + getAmount() : Float
+        + getStatus() : TransactionStatus
+        {abstract} + getTransactionType() : String
+        {abstract} + applyToWallet(wallet: Wallet) : Void
+        + toArray() : Array
+    }
+
+    class DepositTransaction {
+        - details : WasteDepositDetail[]
+        - totalWeightKg : Float
+        - totalEcoPoints : Integer
+        + getTransactionType() : String
+        + addDetail(detail: WasteDepositDetail) : Void
+        + getDetails() : WasteDepositDetail[]
+        + applyToWallet(wallet: Wallet) : Void
+        + toArray() : Array
+    }
+
+    class WithdrawalTransaction {
+        - withdrawalMethod : String
+        - bankName : String
+        - accountNumber : String
+        - notes : String
+        + getTransactionType() : String
+        + applyToWallet(wallet: Wallet) : Void
+        + toArray() : Array
+    }
+
+    class WasteDepositDetail {
+        - id : Integer
+        - depositTransactionId : Integer
+        - wasteItem : WasteItem
+        - weightInKg : Float
+        - pricePerKg : Float
+        - subtotal : Float
+        - ecoPoints : Integer
+        + getSubtotal() : Float
+        + getWeightInKg() : Float
+        + toArray() : Array
+    }
+
+    class WasteItem {
+        - id : Integer
+        - name : String
+        - category : WasteCategory
+        - basePricePerKg : Float
+        - isActive : Boolean
+        - description : String
+        + getName() : String
+        + getCategory() : WasteCategory
+        + getBasePricePerKg() : Float
+        + isActive() : Boolean
+        + toArray() : Array
+    }
+}
+
+package "Enums (Behavioral Enum)" {
+    enum WasteCategory <<enum>> {
+        PLASTIC
+        PAPER
+        METAL
+        GLASS
+        ORGANIC
+        + getMultiplier() : Float
+        + getLabel() : String
+        + isRecyclable() : Boolean
+        + getMinimumWeight() : Float
+        + calculateEcoPoints(weight: Float) : Integer
+        + validateWeight(weight: Float) : Boolean
+    }
+
+    enum TransactionStatus <<enum>> {
+        PENDING
+        COMPLETED
+        CANCELLED
+        REJECTED
+        + isFinal() : Boolean
+        + canBeCancelled() : Boolean
+        + getLabel() : String
+    }
+}
+
+package "Contracts & Polymorphism" {
+    interface WastePricingCalculatorInterface <<interface>> {
+        + calculatePrice(category: WasteCategory, weight: Float, basePrice: Float) : Float
+        + getCalculatorName() : String
+        + getCalculationDescription(category: WasteCategory, weight: Float, basePrice: Float) : String
+    }
+
+    class StandardPricingCalculator {
+        + calculatePrice(category: WasteCategory, weight: Float, basePrice: Float) : Float
+        + getCalculatorName() : String
+    }
+
+    class SubsidizedEcoPricingCalculator {
+        - GREEN_INCENTIVE_PER_KG : Float
+        - BULK_THRESHOLD_KG : Float
+        + calculatePrice(category: WasteCategory, weight: Float, basePrice: Float) : Float
+        + getCalculatorName() : String
+    }
+}
+
+package "Custom Exceptions" {
+    class InsufficientBalanceException {
+        - memberId : Integer
+        - currentBalance : Float
+        - requestedAmount : Float
+        + getDeficit() : Float
+        + getContextData() : Array
+    }
+
+    class InvalidWasteWeightException {
+        - category : WasteCategory
+        - actualWeight : Float
+        - minimumRequiredWeight : Float
+        + getContextData() : Array
+    }
+
+    class WasteItemInactiveException {
+        - wasteItemId : Integer
+        - itemName : String
+        - reason : String
+        + getContextData() : Array
+    }
+}
+
+package "Repositories (Repository Pattern)" {
+    interface MemberRepositoryInterface <<interface>>
+    interface WasteItemRepositoryInterface <<interface>>
+    interface TransactionRepositoryInterface <<interface>>
+
+    class MemberRepository {
+        - db : PDO
+    }
+    class WasteItemRepository {
+        - db : PDO
+    }
+    class TransactionRepository {
+        - db : PDO
+    }
+}
+
+package "Services & Controllers" {
+    class WasteBankService {
+        - memberRepo : MemberRepositoryInterface
+        - wasteItemRepo : WasteItemRepositoryInterface
+        - transactionRepo : TransactionRepositoryInterface
+        - pricingCalculator : WastePricingCalculatorInterface
+        + depositWaste(memberId: Integer, items: Array) : DepositTransaction
+        + withdrawFunds(memberId: Integer, amount: Float, ...) : WithdrawalTransaction
+        + registerMember(...) : Member
+    }
+
+    class TransactionController {
+        - wasteBankService : WasteBankService
+        - transactionRepo : TransactionRepositoryInterface
+        + deposit() : Void
+        + withdraw() : Void
+        + history(memberId: Integer) : Void
+        + simulatePricing() : Void
+    }
+}
+
+' Relasi Inheritance (Pewarisan)
+Person <|-- Member : "extends"
+BaseTransaction <|-- DepositTransaction : "extends"
+BaseTransaction <|-- WithdrawalTransaction : "extends"
+
+' Relasi Komposisi (Composition)
+Member *-- "1" Wallet : "has-a (composition)"
+Member *-- "1" Address : "has-a (composition)"
+DepositTransaction *-- "1..*" WasteDepositDetail : "has-many (composition)"
+WasteDepositDetail o-- "1" WasteItem : "references"
+
+' Relasi Interface & Polymorphism
+WastePricingCalculatorInterface <|.. StandardPricingCalculator : "implements"
+WastePricingCalculatorInterface <|.. SubsidizedEcoPricingCalculator : "implements"
+
+MemberRepositoryInterface <|.. MemberRepository : "implements"
+WasteItemRepositoryInterface <|.. WasteItemRepository : "implements"
+TransactionRepositoryInterface <|.. TransactionRepository : "implements"
+
+' Relasi Dependency Injection & Penggunaan
+WasteItem --> WasteCategory : "uses"
+BaseTransaction --> TransactionStatus : "uses"
+WasteBankService o-- MemberRepositoryInterface : "injected"
+WasteBankService o-- WasteItemRepositoryInterface : "injected"
+WasteBankService o-- TransactionRepositoryInterface : "injected"
+WasteBankService o-- WastePricingCalculatorInterface : "injected"
+TransactionController o-- WasteBankService : "injected"
+
+' Relasi Custom Exceptions
+WasteBankService ..> InsufficientBalanceException : "throws"
+WasteBankService ..> InvalidWasteWeightException : "throws"
+WasteBankService ..> WasteItemInactiveException : "throws"
+
+@enduml

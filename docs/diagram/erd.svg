@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1180" viewBox="0 0 1800 1180" role="img" aria-labelledby="title description">
+  <title id="title">ERD Bank Sampah</title>
+  <desc id="description">ERD sistem bank sampah berdasarkan tabel Laravel: address, member, wallet, user, admin, api token, waste item, transaction, dan transaction detail.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L12,6 L0,12 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #20252b; }
+    .page-title { font-size: 34px; font-weight: 700; }
+    .diagram-title { font-size: 18px; font-weight: 700; }
+    .entity { fill: #ffffff; stroke: #9aa7b5; stroke-width: 1.5; }
+    .header { fill: #f2f4f7; stroke: #9aa7b5; stroke-width: 1.5; }
+    .entity-name { font-size: 19px; font-weight: 700; }
+    .field { font-size: 14px; }
+    .pk { fill: #1f2937; font-size: 13px; font-weight: 700; }
+    .fk { fill: #1f2937; font-size: 13px; font-weight: 700; }
+    .uq { fill: #6b7280; font-size: 13px; font-weight: 700; }
+    .relation { fill: none; stroke: #7c8792; stroke-width: 1.7; marker-end: url(#arrow); }
+    .logical { stroke-dasharray: 8 5; }
+    .relation-label { fill: #4b5563; font-size: 13px; }
+    .note { fill: #5f6975; font-size: 13px; }
+  </style>
+
+  <text class="page-title" x="52" y="58">ERD</text>
+  <line x1="52" y1="78" x2="1748" y2="78" stroke="#374151" stroke-width="1.5"/>
+  <text class="diagram-title" x="900" y="112" text-anchor="middle">ERD - Sistem Bank Sampah</text>
+
+  <!-- addresses -->
+  <g transform="translate(45 155)">
+    <rect class="entity" width="390" height="205"/>
+    <rect class="header" width="390" height="46"/>
+    <text class="entity-name" x="195" y="30" text-anchor="middle">addresses</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96">street : TEXT</text>
+    <text class="field" x="16" y="124">city : VARCHAR(150)</text>
+    <text class="field" x="16" y="152">province : VARCHAR(150)</text>
+    <text class="field" x="16" y="180">postal_code : VARCHAR(20)</text>
+  </g>
+
+  <!-- members -->
+  <g transform="translate(535 155)">
+    <rect class="entity" width="430" height="265"/>
+    <rect class="header" width="430" height="46"/>
+    <text class="entity-name" x="215" y="30" text-anchor="middle">members</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96"><tspan class="uq">UQ</tspan>  member_number : VARCHAR(50)</text>
+    <text class="field" x="16" y="124">name : VARCHAR(255)</text>
+    <text class="field" x="16" y="152"><tspan class="uq">UQ</tspan>  email : VARCHAR(191)</text>
+    <text class="field" x="16" y="180">phone_number : VARCHAR(50)</text>
+    <text class="field" x="16" y="208"><tspan class="fk">FK</tspan>  address_id : BIGINT</text>
+    <text class="field" x="16" y="236">joined_date, status : DATETIME/VARCHAR</text>
+  </g>
+
+  <!-- wallets -->
+  <g transform="translate(535 430)">
+    <rect class="entity" width="430" height="205"/>
+    <rect class="header" width="430" height="46"/>
+    <text class="entity-name" x="215" y="30" text-anchor="middle">wallets</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96"><tspan class="uq">UQ</tspan> <tspan class="fk">FK</tspan>  member_id : BIGINT</text>
+    <text class="field" x="16" y="124">balance : DECIMAL(15,2)</text>
+    <text class="field" x="16" y="152">eco_points : INTEGER</text>
+    <text class="field" x="16" y="180">updated_at : DATETIME</text>
+  </g>
+
+  <!-- users -->
+  <g transform="translate(45 430)">
+    <rect class="entity" width="390" height="205"/>
+    <rect class="header" width="390" height="46"/>
+    <text class="entity-name" x="195" y="30" text-anchor="middle">users</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96">name : VARCHAR(255)</text>
+    <text class="field" x="16" y="124"><tspan class="uq">UQ</tspan>  email : VARCHAR(191)</text>
+    <text class="field" x="16" y="152">password : VARCHAR(255)</text>
+    <text class="field" x="16" y="180"><tspan class="uq">UQ</tspan>  member_id : BIGINT (nullable)</text>
+  </g>
+
+  <!-- admins -->
+  <g transform="translate(1065 155)">
+    <rect class="entity" width="390" height="205"/>
+    <rect class="header" width="390" height="46"/>
+    <text class="entity-name" x="195" y="30" text-anchor="middle">admins</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96">name : VARCHAR(255)</text>
+    <text class="field" x="16" y="124"><tspan class="uq">UQ</tspan>  email : VARCHAR(191)</text>
+    <text class="field" x="16" y="152">password : VARCHAR(255)</text>
+    <text class="field" x="16" y="180">created_at, updated_at : DATETIME</text>
+  </g>
+
+  <!-- api_tokens -->
+  <g transform="translate(1065 430)">
+    <rect class="entity" width="390" height="205"/>
+    <rect class="header" width="390" height="46"/>
+    <text class="entity-name" x="195" y="30" text-anchor="middle">api_tokens</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96">account_id : BIGINT</text>
+    <text class="field" x="16" y="124">account_type : ENUM('user','admin')</text>
+    <text class="field" x="16" y="152"><tspan class="uq">UQ</tspan>  token_hash : CHAR(64)</text>
+    <text class="field" x="16" y="180">expires_at, created_at : DATETIME</text>
+  </g>
+
+  <!-- waste_items -->
+  <g transform="translate(45 735)">
+    <rect class="entity" width="390" height="265"/>
+    <rect class="header" width="390" height="46"/>
+    <text class="entity-name" x="195" y="30" text-anchor="middle">waste_items</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96">name : VARCHAR(255)</text>
+    <text class="field" x="16" y="124">category : VARCHAR(32)</text>
+    <text class="field" x="16" y="152">unit : VARCHAR(32)</text>
+    <text class="field" x="16" y="180">base_price_per_kg : DECIMAL(15,2)</text>
+    <text class="field" x="16" y="208">is_active : BOOLEAN</text>
+    <text class="field" x="16" y="236">description : TEXT (nullable)</text>
+  </g>
+
+  <!-- transactions -->
+  <g transform="translate(535 735)">
+    <rect class="entity" width="430" height="340"/>
+    <rect class="header" width="430" height="46"/>
+    <text class="entity-name" x="215" y="30" text-anchor="middle">transactions</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96"><tspan class="uq">UQ</tspan>  transaction_code : VARCHAR(80)</text>
+    <text class="field" x="16" y="124">type : VARCHAR(32)</text>
+    <text class="field" x="16" y="152"><tspan class="fk">FK</tspan>  member_id : BIGINT</text>
+    <text class="field" x="16" y="180">amount : DECIMAL(15,2)</text>
+    <text class="field" x="16" y="208">total_weight_kg : DECIMAL(12,3)</text>
+    <text class="field" x="16" y="236">total_eco_points : INTEGER</text>
+    <text class="field" x="16" y="264">withdrawal_method, bank_name : VARCHAR</text>
+    <text class="field" x="16" y="292">account_number, notes : VARCHAR/TEXT</text>
+    <text class="field" x="16" y="320">status, created_at : VARCHAR/DATETIME</text>
+  </g>
+
+  <!-- transaction_details -->
+  <g transform="translate(1065 735)">
+    <rect class="entity" width="390" height="265"/>
+    <rect class="header" width="390" height="46"/>
+    <text class="entity-name" x="195" y="30" text-anchor="middle">transaction_details</text>
+    <text class="field" x="16" y="68"><tspan class="pk">PK</tspan>  id : BIGINT</text>
+    <text class="field" x="16" y="96"><tspan class="fk">FK</tspan>  transaction_id : BIGINT</text>
+    <text class="field" x="16" y="124"><tspan class="fk">FK</tspan>  waste_item_id : BIGINT</text>
+    <text class="field" x="16" y="152">weight_in_kg : DECIMAL(12,3)</text>
+    <text class="field" x="16" y="180">price_per_kg : DECIMAL(15,2)</text>
+    <text class="field" x="16" y="208">subtotal, eco_points : DECIMAL/INTEGER</text>
+  </g>
+
+  <!-- Relations -->
+  <path class="relation" d="M435 257 L535 257"/>
+  <text class="relation-label" x="447" y="243">1 : 0..N</text>
+
+  <path class="relation" d="M750 360 L750 430"/>
+  <text class="relation-label" x="764" y="402">1 : 0..1</text>
+
+  <path class="relation logical" d="M535 530 L435 530"/>
+  <text class="relation-label" x="452" y="516">1 : 0..1</text>
+
+  <path class="relation logical" d="M965 257 L1065 257"/>
+  <text class="relation-label" x="982" y="243">akun nasabah</text>
+
+  <path class="relation logical" d="M1260 360 L1260 430"/>
+  <text class="relation-label" x="1274" y="402">1 : 0..N</text>
+
+  <path class="relation" d="M965 532 L1065 532"/>
+  <text class="relation-label" x="986" y="518">polimorfik</text>
+
+  <path class="relation" d="M750 360 L750 735"/>
+  <text class="relation-label" x="764" y="690">1 : 0..N</text>
+
+  <path class="relation" d="M965 875 L1065 837"/>
+  <text class="relation-label" x="982" y="842">1 : 0..N</text>
+
+  <path class="relation" d="M435 837 L1065 837" stroke-dasharray="8 5"/>
+  <text class="relation-label" x="485" y="823">1 : 0..N - jenis sampah pada detail</text>
+
+  <text class="note" x="45" y="1090">Relasi putus-putus menunjukkan referensi logis: users.member_id dan api_tokens(account_type, account_id).</text>
+  <text class="note" x="45" y="1118">Tabel transaksi menyimpan setoran dan penarikan dalam satu entitas dengan kolom type serta status.</text>
+</svg>

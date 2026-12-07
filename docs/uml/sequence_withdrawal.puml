@@ -1,0 +1,62 @@
+@startuml
+autonumber
+skinparam roundcorner 10
+skinparam monochrome false
+
+title Sequence Diagram - Alur Penarikan Saldo (Withdrawal Flow)
+
+actor "Klien / Nasabah" as Client
+participant "TransactionController" as Controller
+participant "WasteBankService" as Service
+participant "MemberRepository" as MemberRepo
+participant "Member (Wallet)" as MemberObj
+participant "TransactionRepository" as TrxRepo
+database "SQLite Database" as DB
+
+Client -> Controller : POST /api/transactions/withdraw\n{member_id, amount, method, ...}
+activate Controller
+
+Controller -> Service : withdrawFunds(memberId, amount, ...)
+activate Service
+
+Service -> MemberRepo : findById(memberId)
+activate MemberRepo
+MemberRepo -> DB : SELECT * FROM members WHERE id = ?
+DB --> MemberRepo : Member record
+MemberRepo --> Service : Member object
+deactivate MemberRepo
+
+Service -> MemberObj : withdrawFunds(amount)
+activate MemberObj
+MemberObj -> MemberObj : wallet.debit(amount)
+
+alt Jika Saldo < Nominal Penarikan
+    MemberObj --> Service : throw InsufficientBalanceException
+    Service --> Controller : rethrow InsufficientBalanceException
+    Controller --> Client : 422 Unprocessable Entity (JSON Context Data: current_balance, deficit)
+else Saldo Mencukupi
+    MemberObj --> Service : saldo berhasil dikurangi
+end
+deactivate MemberObj
+
+Service -> TrxRepo : saveWithdrawal(withdrawal)
+activate TrxRepo
+TrxRepo -> DB : INSERT INTO transactions (...)
+DB --> TrxRepo : inserted ID
+TrxRepo --> Service : saved WithdrawalTransaction
+deactivate TrxRepo
+
+Service -> MemberRepo : updateWallet(memberId, newBalance, ecoPoints)
+activate MemberRepo
+MemberRepo -> DB : UPDATE wallets SET balance = ?
+DB --> MemberRepo : success
+MemberRepo --> Service : true
+deactivate MemberRepo
+
+Service --> Controller : WithdrawalTransaction object
+deactivate Service
+
+Controller --> Client : 201 Created (JSON Response with Withdrawal Data)
+deactivate Controller
+
+@enduml

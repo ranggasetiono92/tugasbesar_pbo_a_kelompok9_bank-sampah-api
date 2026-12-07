@@ -1,0 +1,103 @@
+@startuml
+autonumber
+skinparam roundcorner 10
+skinparam monochrome false
+skinparam responseMessageBelowArrow true
+
+title Sequence Diagram - Alur Penyetoran Sampah (Deposit Transaction Flow)
+
+actor "Petugas / Klien (Postman/cURL)" as Client
+participant "TransactionController" as Controller
+participant "WasteBankService" as Service
+participant "MemberRepository" as MemberRepo
+participant "WasteItemRepository" as ItemRepo
+participant "WasteCategory (Enum)" as EnumCategory
+participant "WastePricingCalculator" as Calculator
+participant "DepositTransaction" as Deposit
+participant "Member (Wallet)" as MemberObj
+participant "TransactionRepository" as TrxRepo
+database "SQLite Database" as DB
+
+Client -> Controller : POST /api/transactions/deposit\n{member_id, pricing_strategy, items}
+activate Controller
+
+Controller -> Service : depositWaste(memberId, items)
+activate Service
+
+Service -> MemberRepo : findById(memberId)
+activate MemberRepo
+MemberRepo -> DB : SELECT * FROM members WHERE id = ?
+DB --> MemberRepo : Member data
+MemberRepo --> Service : Member object (with Wallet & Address)
+deactivate MemberRepo
+
+loop Untuk setiap item sampah yang disetorkan
+    Service -> ItemRepo : findById(itemId)
+    activate ItemRepo
+    ItemRepo -> DB : SELECT * FROM waste_items WHERE id = ?
+    DB --> ItemRepo : WasteItem data
+    ItemRepo --> Service : WasteItem object
+    deactivate ItemRepo
+
+    alt Jika WasteItem tidak aktif (!isActive)
+        Service --> Controller : throw WasteItemInactiveException
+        Controller --> Client : 400 Bad Request (JSON with Context Data)
+    end
+
+    Service -> EnumCategory : validateWeight(weightKg)
+    activate EnumCategory
+    alt Jika Berat < Minimum Weight
+        EnumCategory --> Service : throw InvalidWasteWeightException
+        Service --> Controller : rethrow InvalidWasteWeightException
+        Controller --> Client : 422 Unprocessable (JSON with Min Weight Context)
+    else Berat Valid
+        EnumCategory --> Service : true
+    end
+    deactivate EnumCategory
+
+    Service -> Calculator : calculatePrice(category, weightKg, basePrice)
+    activate Calculator
+    Calculator --> Service : subtotal (calculated)
+    deactivate Calculator
+
+    Service -> EnumCategory : calculateEcoPoints(weightKg)
+    activate EnumCategory
+    EnumCategory --> Service : ecoPoints
+    deactivate EnumCategory
+
+    Service -> Deposit : create WasteDepositDetail & addDetail(detail)
+    activate Deposit
+    Deposit --> Service : detail added to transaction
+    deactivate Deposit
+end
+
+Service -> Deposit : applyToWallet(member.getWallet())
+activate Deposit
+Deposit -> MemberObj : credit(totalAmount, totalPoints)
+activate MemberObj
+MemberObj --> Deposit : wallet balance & eco points updated
+deactivate MemberObj
+Deposit --> Service : wallet updated
+deactivate Deposit
+
+Service -> TrxRepo : saveDeposit(deposit)
+activate TrxRepo
+TrxRepo -> DB : INSERT INTO transactions & transaction_details
+DB --> TrxRepo : inserted IDs
+TrxRepo --> Service : saved DepositTransaction
+deactivate TrxRepo
+
+Service -> MemberRepo : updateWallet(memberId, newBalance, newEcoPoints)
+activate MemberRepo
+MemberRepo -> DB : UPDATE wallets SET balance = ?, eco_points = ?
+DB --> MemberRepo : success
+MemberRepo --> Service : true
+deactivate MemberRepo
+
+Service --> Controller : DepositTransaction object
+deactivate Service
+
+Controller --> Client : 201 Created (JSON Response with Deposit Details & New Balance)
+deactivate Controller
+
+@enduml
