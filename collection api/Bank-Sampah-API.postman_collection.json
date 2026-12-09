@@ -1,0 +1,1448 @@
+{
+  "info": {
+    "_postman_id": "4cfecb95-1f54-4b79-9ded-8453d6af2fc0",
+    "name": "Bank Sampah API",
+    "description": "Collection untuk pengujian REST API Bank Sampah. Tidak memerlukan Postman Environment. Atur baseUrl dan token melalui collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "memberId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdMemberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wasteItemId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "createdWasteItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminCreatedMemberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminCreatedWasteItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "aliasMemberId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "aliasWasteItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "category",
+      "value": "plastic",
+      "type": "string"
+    },
+    {
+      "key": "withdrawalId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const contentType = pm.response.headers.get('Content-Type') || ''",
+          "const body = pm.response.json()",
+          "pm.test('Response menggunakan JSON', function () { pm.expect(contentType).to.include('application/json') })",
+          "pm.test('Response memiliki format API yang dikenali', function () {",
+          "  const envelope = body && Object.prototype.hasOwnProperty.call(body, 'success') && body.message && body.timestamp",
+          "const apiInfo = body && body.project && body.version && body.endpoints && typeof body.endpoints === 'object'",
+          "  pm.expect(Boolean(envelope || apiInfo)).to.eql(true)",
+          "})"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Informasi API",
+      "description": "Endpoint informasi dan status layanan.",
+      "item": [
+        {
+          "name": "Informasi API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 Endpoint Publik",
+      "description": "Rute kompatibilitas tanpa autentikasi. Operasi mutasi hanya untuk pengujian lokal.",
+      "item": [
+        {
+          "name": "Nasabah",
+          "item": [
+            {
+              "name": "Daftar nasabah",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && Array.isArray(body.data) && body.data.length > 0) pm.collectionVariables.set('memberId', body.data[0].id)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/members"
+              }
+            },
+            {
+              "name": "Buat nasabah",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && body.data && body.data.id) pm.collectionVariables.set('createdMemberId', body.data.id)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Nasabah QA\",\n  \"email\": \"qa.member@example.com\",\n  \"phone_number\": \"08123456789\",\n  \"street\": \"Jl. Contoh No. 1\",\n  \"city\": \"Bandung\",\n  \"province\": \"Jawa Barat\",\n  \"postal_code\": \"40123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/members"
+              }
+            },
+            {
+              "name": "Detail nasabah",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/members/{{createdMemberId}}"
+              }
+            },
+            {
+              "name": "Perbarui nasabah",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone_number\": \"08123456780\",\n  \"city\": \"Bandung\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/members/{{createdMemberId}}"
+              }
+            },
+            {
+              "name": "Hapus nasabah",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/members/{{createdMemberId}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Katalog sampah",
+          "item": [
+            {
+              "name": "Daftar jenis sampah aktif",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && Array.isArray(body.data) && body.data.length > 0) pm.collectionVariables.set('wasteItemId', body.data[0].id)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/waste-items"
+              }
+            },
+            {
+              "name": "Buat jenis sampah",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && body.data && body.data.id) pm.collectionVariables.set('createdWasteItemId', body.data.id)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Botol Plastik QA\",\n  \"category\": \"plastic\",\n  \"base_price_per_kg\": 4500,\n  \"unit\": \"kg\",\n  \"is_active\": true,\n  \"description\": \"Data uji\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/waste-items"
+              }
+            },
+            {
+              "name": "Detail jenis sampah",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/waste-items/{{createdWasteItemId}}"
+              }
+            },
+            {
+              "name": "Filter jenis sampah per kategori",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/waste-items/category/{{category}}"
+              }
+            },
+            {
+              "name": "Perbarui jenis sampah",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"base_price_per_kg\": 4600,\n  \"description\": \"Data uji diperbarui\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/waste-items/{{createdWasteItemId}}"
+              }
+            },
+            {
+              "name": "Hapus jenis sampah",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/waste-items/{{createdWasteItemId}}"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Transaksi",
+          "item": [
+            {
+              "name": "Daftar seluruh transaksi",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/transactions"
+              }
+            },
+            {
+              "name": "Riwayat transaksi nasabah",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/transactions/member/{{memberId}}"
+              }
+            },
+            {
+              "name": "Buat setoran nasabah",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{memberId}},\n  \"items\": [\n    {\n      \"waste_item_id\": {{wasteItemId}},\n      \"weight_kg\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/transactions/deposit"
+              }
+            },
+            {
+              "name": "Proses penarikan langsung",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"member_id\": {{memberId}},\n  \"amount\": 1000,\n  \"withdrawal_method\": \"CASH\",\n  \"notes\": \"Penarikan uji\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/transactions/withdraw"
+              }
+            },
+            {
+              "name": "Simulasi kalkulasi harga",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"category\": \"plastic\",\n  \"weight_kg\": 2,\n  \"base_price\": 4500\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/transactions/simulate-pricing"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 User",
+      "item": [
+        {
+          "name": "Autentikasi user",
+          "item": [
+            {
+              "name": "Registrasi user",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"budi.santoso@warga.id\",\n  \"password\": \"Password123!\",\n  \"password_confirmation\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/user/register"
+              }
+            },
+            {
+              "name": "Login user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && body.data && body.data.access_token) pm.collectionVariables.set('userToken', body.data.access_token)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"budi.santoso@warga.id\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/user/login"
+              }
+            }
+          ]
+        },
+        {
+          "name": "User terautentikasi",
+          "description": "Folder ini menerapkan Bearer Token dari collection variable userToken.",
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{userToken}}",
+                "type": "string"
+              }
+            ]
+          },
+          "item": [
+            {
+              "name": "Profil user",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/user/me"
+              }
+            },
+            {
+              "name": "Transaksi user",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/user/transactions"
+              }
+            },
+            {
+              "name": "Riwayat setoran user",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/user/setoran"
+              }
+            },
+            {
+              "name": "Buat setoran user",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    {\n      \"waste_item_id\": {{wasteItemId}},\n      \"weight_kg\": 2\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/user/setoran"
+              }
+            },
+            {
+              "name": "Riwayat penarikan user",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/user/penarikan"
+              }
+            },
+            {
+              "name": "Ajukan penarikan user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && body.data && body.data.id) pm.collectionVariables.set('withdrawalId', body.data.id)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"jumlah\": 1000,\n  \"withdrawal_method\": \"CASH\",\n  \"notes\": \"Pengajuan uji\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/user/penarikan"
+              }
+            },
+            {
+              "name": "Logout user",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) pm.collectionVariables.unset('userToken')"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/user/logout"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Admin",
+      "item": [
+        {
+          "name": "Autentikasi admin",
+          "item": [
+            {
+              "name": "Daftarkan admin pertama (local saja)",
+              "description": "Hanya berhasil jika APP_ENV=local dan belum ada akun pada tabel admins. Setelah admin pertama dibuat, gunakan Login admin.",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Administrator\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\",\n  \"password_confirmation\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/admin/register"
+              }
+            },
+            {
+              "name": "Login admin",
+              "description": "Gunakan kredensial yang didaftarkan pada request Daftarkan admin pertama atau kredensial admin yang sudah tersedia.",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const body = pm.response.json()",
+                      "if (body.success && body.data && body.data.access_token) pm.collectionVariables.set('adminToken', body.data.access_token)"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Password123!\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/admin/login"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin terautentikasi",
+          "description": "Endpoint admin tetap dilindungi autentikasi aplikasi. Jalankan Login admin terlebih dahulu. Script menyimpan Bearer Token pada collection variable adminToken dan menerapkannya otomatis tanpa Postman Environment atau salin-tempel manual.",
+          "auth": {
+            "type": "bearer",
+            "bearer": [
+              {
+                "key": "token",
+                "value": "{{adminToken}}",
+                "type": "string"
+              }
+            ]
+          },
+          "item": [
+            {
+              "name": "Profil admin",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/admin/me"
+              }
+            },
+            {
+              "name": "Nasabah",
+              "item": [
+                {
+                  "name": "Daftar nasabah",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/nasabah"
+                  }
+                },
+                {
+                  "name": "Buat nasabah",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const body = pm.response.json()",
+                          "if (body.success && body.data && body.data.id) pm.collectionVariables.set('adminCreatedMemberId', body.data.id)"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Nasabah Admin QA\",\n  \"email\": \"qa.admin.member@example.com\",\n  \"phone_number\": \"08123456781\",\n  \"street\": \"Jl. Admin QA No. 2\",\n  \"city\": \"Bandung\",\n  \"province\": \"Jawa Barat\",\n  \"postal_code\": \"40123\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/nasabah"
+                  }
+                },
+                {
+                  "name": "Detail nasabah",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/nasabah/{{adminCreatedMemberId}}"
+                  }
+                },
+                {
+                  "name": "Perbarui nasabah",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"phone_number\": \"08123456782\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/nasabah/{{adminCreatedMemberId}}"
+                  }
+                },
+                {
+                  "name": "Setoran per nasabah",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/nasabah/{{memberId}}/setoran"
+                  }
+                },
+                {
+                  "name": "Hapus nasabah",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/nasabah/{{adminCreatedMemberId}}"
+                  }
+                },
+                {
+                  "name": "Semua setoran",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/setoran"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Penarikan",
+              "item": [
+                {
+                  "name": "Daftar permintaan penarikan",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/penarikan"
+                  }
+                },
+                {
+                  "name": "Setujui atau tolak penarikan",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"status\": \"disetujui\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/penarikan/{{withdrawalId}}/status"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Katalog jenis sampah",
+              "item": [
+                {
+                  "name": "Daftar jenis sampah aktif",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/jenis-sampah"
+                  }
+                },
+                {
+                  "name": "Buat jenis sampah",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const body = pm.response.json()",
+                          "if (body.success && body.data && body.data.id) pm.collectionVariables.set('adminCreatedWasteItemId', body.data.id)"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Kertas QA\",\n  \"category\": \"paper\",\n  \"base_price_per_kg\": 2800,\n  \"unit\": \"kg\",\n  \"is_active\": true,\n  \"description\": \"Data uji admin\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/jenis-sampah"
+                  }
+                },
+                {
+                  "name": "Perbarui jenis sampah",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"base_price_per_kg\": 2900\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/jenis-sampah/{{adminCreatedWasteItemId}}"
+                  }
+                },
+                {
+                  "name": "Hapus jenis sampah",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/jenis-sampah/{{adminCreatedWasteItemId}}"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Alias admin berbahasa Inggris",
+              "item": [
+                {
+                  "name": "Daftar members",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/members"
+                  }
+                },
+                {
+                  "name": "Buat member",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const body = pm.response.json()",
+                          "if (body.success && body.data && body.data.id) pm.collectionVariables.set('aliasMemberId', body.data.id)"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Member Alias QA\",\n  \"email\": \"qa.alias.member@example.com\",\n  \"phone_number\": \"08123456783\",\n  \"street\": \"Jl. Alias No. 3\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/members"
+                  }
+                },
+                {
+                  "name": "Detail member",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/members/{{aliasMemberId}}"
+                  }
+                },
+                {
+                  "name": "Perbarui member",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Member Alias QA Diperbarui\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/members/{{aliasMemberId}}"
+                  }
+                },
+                {
+                  "name": "Hapus member",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/members/{{aliasMemberId}}"
+                  }
+                },
+                {
+                  "name": "Daftar waste items",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/waste-items"
+                  }
+                },
+                {
+                  "name": "Buat waste item",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "type": "text/javascript",
+                        "exec": [
+                          "const body = pm.response.json()",
+                          "if (body.success && body.data && body.data.id) pm.collectionVariables.set('aliasWasteItemId', body.data.id)"
+                        ]
+                      }
+                    }
+                  ],
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Logam QA\",\n  \"category\": \"metal\",\n  \"base_price_per_kg\": 6000,\n  \"unit\": \"kg\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/waste-items"
+                  }
+                },
+                {
+                  "name": "Detail waste item",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/waste-items/{{aliasWasteItemId}}"
+                  }
+                },
+                {
+                  "name": "Filter waste item per kategori",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/waste-items/category/{{category}}"
+                  }
+                },
+                {
+                  "name": "Perbarui waste item",
+                  "request": {
+                    "method": "PUT",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"base_price_per_kg\": 6100\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/waste-items/{{aliasWasteItemId}}"
+                  }
+                },
+                {
+                  "name": "Hapus waste item",
+                  "request": {
+                    "method": "DELETE",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/waste-items/{{aliasWasteItemId}}"
+                  }
+                },
+                {
+                  "name": "Daftar transaksi admin",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/transactions"
+                  }
+                },
+                {
+                  "name": "Riwayat transaksi admin per nasabah",
+                  "request": {
+                    "method": "GET",
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "url": "{{baseUrl}}/admin/transactions/member/{{memberId}}"
+                  }
+                },
+                {
+                  "name": "Buat setoran admin",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"member_id\": {{memberId}},\n  \"items\": [\n    {\n      \"waste_item_id\": {{wasteItemId}},\n      \"weight_kg\": 2\n    }\n  ]\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/transactions/deposit"
+                  }
+                },
+                {
+                  "name": "Penarikan langsung admin",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"member_id\": {{memberId}},\n  \"amount\": 1000,\n  \"withdrawal_method\": \"CASH\",\n  \"notes\": \"Penarikan admin uji\"\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/transactions/withdraw"
+                  }
+                },
+                {
+                  "name": "Simulasi harga admin",
+                  "request": {
+                    "method": "POST",
+                    "header": [
+                      {
+                        "key": "Content-Type",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Accept",
+                        "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"category\": \"plastic\",\n  \"weight_kg\": 2,\n  \"base_price\": 4500\n}",
+                      "options": {
+                        "raw": {
+                          "language": "json"
+                        }
+                      }
+                    },
+                    "url": "{{baseUrl}}/admin/transactions/simulate-pricing"
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Logout admin",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 200) pm.collectionVariables.unset('adminToken')"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/admin/logout"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

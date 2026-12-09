@@ -83,7 +83,7 @@
           "pm.test('Response menggunakan JSON', function () { pm.expect(contentType).to.include('application/json') })",
           "pm.test('Response memiliki format API yang dikenali', function () {",
           "  const envelope = body && Object.prototype.hasOwnProperty.call(body, 'success') && body.message && body.timestamp",
-          "  const apiInfo = body && body.project && body.version && Array.isArray(body.endpoints)",
+          "const apiInfo = body && body.project && body.version && body.endpoints && typeof body.endpoints === 'object'",
           "  pm.expect(Boolean(envelope || apiInfo)).to.eql(true)",
           "})"
         ]
@@ -518,7 +518,12 @@
               "name": "Profil user",
               "request": {
                 "method": "GET",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/user/me"
               }
             },
@@ -526,7 +531,12 @@
               "name": "Transaksi user",
               "request": {
                 "method": "GET",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/user/transactions"
               }
             },
@@ -534,7 +544,12 @@
               "name": "Riwayat setoran user",
               "request": {
                 "method": "GET",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/user/setoran"
               }
             },
@@ -550,6 +565,10 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
                   }
                 ],
                 "body": {
@@ -568,7 +587,12 @@
               "name": "Riwayat penarikan user",
               "request": {
                 "method": "GET",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/user/penarikan"
               }
             },
@@ -596,6 +620,10 @@
                   {
                     "key": "Accept",
                     "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
                   }
                 ],
                 "body": {
@@ -625,7 +653,12 @@
               ],
               "request": {
                 "method": "POST",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{userToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/user/logout"
               }
             }
@@ -725,7 +758,12 @@
               "name": "Profil admin",
               "request": {
                 "method": "GET",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/admin/me"
               }
             },
@@ -736,7 +774,12 @@
                   "name": "Daftar nasabah",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/nasabah"
                   }
                 },
@@ -764,6 +807,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -782,7 +829,12 @@
                   "name": "Detail nasabah",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/nasabah/{{adminCreatedMemberId}}"
                   }
                 },
@@ -798,6 +850,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -816,7 +872,12 @@
                   "name": "Setoran per nasabah",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/nasabah/{{memberId}}/setoran"
                   }
                 },
@@ -824,7 +885,12 @@
                   "name": "Hapus nasabah",
                   "request": {
                     "method": "DELETE",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/nasabah/{{adminCreatedMemberId}}"
                   }
                 },
@@ -832,7 +898,12 @@
                   "name": "Semua setoran",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/setoran"
                   }
                 }
@@ -845,7 +916,12 @@
                   "name": "Daftar permintaan penarikan",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/penarikan"
                   }
                 },
@@ -861,6 +937,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -884,7 +964,12 @@
                   "name": "Daftar jenis sampah aktif",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/jenis-sampah"
                   }
                 },
@@ -912,6 +997,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -938,6 +1027,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -956,7 +1049,12 @@
                   "name": "Hapus jenis sampah",
                   "request": {
                     "method": "DELETE",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/jenis-sampah/{{adminCreatedWasteItemId}}"
                   }
                 }
@@ -969,7 +1067,12 @@
                   "name": "Daftar members",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/members"
                   }
                 },
@@ -997,6 +1100,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1015,7 +1122,12 @@
                   "name": "Detail member",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/members/{{aliasMemberId}}"
                   }
                 },
@@ -1031,6 +1143,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1049,7 +1165,12 @@
                   "name": "Hapus member",
                   "request": {
                     "method": "DELETE",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/members/{{aliasMemberId}}"
                   }
                 },
@@ -1057,7 +1178,12 @@
                   "name": "Daftar waste items",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/waste-items"
                   }
                 },
@@ -1085,6 +1211,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1103,7 +1233,12 @@
                   "name": "Detail waste item",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/waste-items/{{aliasWasteItemId}}"
                   }
                 },
@@ -1111,7 +1246,12 @@
                   "name": "Filter waste item per kategori",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/waste-items/category/{{category}}"
                   }
                 },
@@ -1127,6 +1267,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1145,7 +1289,12 @@
                   "name": "Hapus waste item",
                   "request": {
                     "method": "DELETE",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/waste-items/{{aliasWasteItemId}}"
                   }
                 },
@@ -1153,7 +1302,12 @@
                   "name": "Daftar transaksi admin",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/transactions"
                   }
                 },
@@ -1161,7 +1315,12 @@
                   "name": "Riwayat transaksi admin per nasabah",
                   "request": {
                     "method": "GET",
-                    "header": [],
+                    "header": [
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
+                      }
+                    ],
                     "url": "{{baseUrl}}/admin/transactions/member/{{memberId}}"
                   }
                 },
@@ -1177,6 +1336,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1203,6 +1366,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1229,6 +1396,10 @@
                       {
                         "key": "Accept",
                         "value": "application/json"
+                      },
+                      {
+                        "key": "Authorization",
+                        "value": "Bearer {{adminToken}}"
                       }
                     ],
                     "body": {
@@ -1260,7 +1431,12 @@
               ],
               "request": {
                 "method": "POST",
-                "header": [],
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
                 "url": "{{baseUrl}}/admin/logout"
               }
             }

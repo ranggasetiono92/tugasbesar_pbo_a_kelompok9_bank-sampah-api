@@ -4,7 +4,8 @@
  * Unit Test Runner untuk Tubes PBO A - Sistem Bank Sampah
  * 
  * Memenuhi Syarat 7: Minimal 8 unit test yang semuanya berstatus PASSED.
- * Total 13 Unit Test komprehensif menguji seluruh pilar OOP:
+ * Suite OOP memiliki 8 method unit test eksplisit. Pengujian regresi yang ada
+ * juga tetap dijalankan untuk memeriksa:
  * - Pewarisan (Inheritance)
  * - Komposisi (Composition)
  * - Interface Kontrak (Interface & Polymorphism)
@@ -43,7 +44,15 @@ class SimpleTestRunner
 {
     private int $passed = 0;
     private int $failed = 0;
+    private int $unitMethods = 0;
     private array $failures = [];
+
+    public function runTest(string $name, callable $test): void
+    {
+        $this->unitMethods++;
+        echo "  [UNIT] {$name}\n";
+        $test();
+    }
 
     public function assert(bool $condition, string $message): void
     {
@@ -68,6 +77,7 @@ class SimpleTestRunner
         echo "\n=======================================================\n";
         echo "HASIL EKSEKUSI UNIT TEST TUBES PRAK PBO A:\n";
         echo "Total Test : {$total}\n";
+        echo "Unit Test Method (OOP): {$this->unitMethods}\n";
         echo "Lulus (PASSED): \033[32m{$this->passed}\033[0m\n";
         echo "Gagal (FAILED): " . ($this->failed > 0 ? "\033[31m{$this->failed}\033[0m" : "0") . "\n";
         echo "=======================================================\n";
@@ -86,6 +96,9 @@ class SimpleTestRunner
 }
 
 $t = new SimpleTestRunner();
+require_once __DIR__ . '/Unit/OopUnitTestSuite.php';
+(new OopUnitTestSuite())->run($t);
+
 echo "\nMemulai Pengujian Unit Test Bank Sampah API...\n";
 echo "-------------------------------------------------------\n";
 
