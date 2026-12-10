@@ -266,17 +266,9 @@ class DatabaseManager
     public static function runSeeders(): void
     {
         $pdo = self::getConnection();
-
-        // 1. Cek jika data sudah ada
-        $count = (int) $pdo->query("SELECT COUNT(*) FROM waste_items")->fetchColumn();
-        if ($count > 0) {
-            return; // Sudah di-seed
-        }
-
         $pdo->beginTransaction();
 
         try {
-            // Seed Waste Items
             $items = [
                 ['Botol Plastik PET Bening (Air Mineral)', 'plastic', 4500.0, 1, 'Botol plastik minuman bersih tanpa label dan tutup.'],
                 ['Gelas Plastik Cup PP / Sablon', 'plastic', 3000.0, 1, 'Gelas bekas minuman teh/kopi siap saji.'],
@@ -289,15 +281,18 @@ class DatabaseManager
                 ['Minyak Jelantah Dapur (UCO)', 'plastic', 7500.0, 0, 'Sedang nonaktif sementara karena tangki penampung penuh.'],
             ];
 
+            $findItem = $pdo->prepare("SELECT id FROM waste_items WHERE name = ? LIMIT 1");
             $stmtItem = $pdo->prepare("
                 INSERT INTO waste_items (name, category, base_price_per_kg, is_active, description)
                 VALUES (?, ?, ?, ?, ?)
             ");
             foreach ($items as $item) {
-                $stmtItem->execute($item);
+                $findItem->execute([$item[0]]);
+                if ($findItem->fetchColumn() === false) {
+                    $stmtItem->execute($item);
+                }
             }
 
-            // Seed Members & Addresses
             $membersData = [
                 [
                     'name' => 'Budi Santoso',
@@ -334,22 +329,34 @@ class DatabaseManager
                     'member_num' => 'BS-2026-003',
                     'balance' => 25000.0,
                     'points' => 45,
-                ]
+                ],
             ];
 
+            $findMember = $pdo->prepare("SELECT id FROM members WHERE email = ? LIMIT 1");
+            $findWallet = $pdo->prepare("SELECT id FROM wallets WHERE member_id = ? LIMIT 1");
             $stmtAddr = $pdo->prepare("INSERT INTO addresses (street, city, province, postal_code) VALUES (?, ?, ?, ?)");
             $stmtMem = $pdo->prepare("INSERT INTO members (member_number, name, email, phone_number, address_id, joined_date, status) VALUES (?, ?, ?, ?, ?, ?, 'active')");
             $stmtWal = $pdo->prepare("INSERT INTO wallets (member_id, balance, eco_points, updated_at) VALUES (?, ?, ?, ?)");
 
             foreach ($membersData as $m) {
-                $stmtAddr->execute([$m['street'], $m['city'], $m['province'], $m['postal']]);
-                $addrId = (int) $pdo->lastInsertId();
+                $findMember->execute([$m['email']]);
+                $memberId = $findMember->fetchColumn();
+                if ($memberId === false) {
+                    $stmtAddr->execute([$m['street'], $m['city'], $m['province'], $m['postal']]);
+                    $addrId = (int) $pdo->lastInsertId();
 
-                $now = date('Y-m-d H:i:s');
-                $stmtMem->execute([$m['member_num'], $m['name'], $m['email'], $m['phone'], $addrId, $now]);
-                $memId = (int) $pdo->lastInsertId();
+                    $now = date('Y-m-d H:i:s');
+                    $stmtMem->execute([$m['member_num'], $m['name'], $m['email'], $m['phone'], $addrId, $now]);
+                    $memberId = (int) $pdo->lastInsertId();
+                } else {
+                    $memberId = (int) $memberId;
+                    $now = date('Y-m-d H:i:s');
+                }
 
-                $stmtWal->execute([$memId, $m['balance'], $m['points'], $now]);
+                $findWallet->execute([$memberId]);
+                if ($findWallet->fetchColumn() === false) {
+                    $stmtWal->execute([$memberId, $m['balance'], $m['points'], $now]);
+                }
             }
 
             $pdo->commit();

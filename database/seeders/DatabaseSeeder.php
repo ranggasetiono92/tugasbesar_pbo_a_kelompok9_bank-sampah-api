@@ -16,12 +16,8 @@ class DatabaseSeeder extends Seeder
 
             if ($importedRows === null) {
                 $this->command?->warn('Database MySQL sudah berisi data; impor dari SQLite dilewati.');
-                return;
-            }
-
-            if ($importedRows > 0) {
+            } elseif ($importedRows > 0) {
                 $this->command?->info("{$importedRows} baris data SQLite berhasil disalin ke MySQL.");
-                return;
             }
         }
 
